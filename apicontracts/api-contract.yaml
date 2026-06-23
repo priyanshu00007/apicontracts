@@ -1,0 +1,430 @@
+openapi: "3.0.3"
+info:
+  title: Projector & Bunker Control System
+  description: CRUD API for managing physical projector devices and bunker environments
+  version: "1.0.0"
+servers:
+  - url: http://localhost:5001/api
+    description: Development server
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      tags: [System]
+      responses:
+        "200":
+          description: API is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: OK
+                  message:
+                    type: string
+                    example: Projector & Bunker API is running
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /bunkers:
+    get:
+      summary: List all bunkers
+      tags: [Bunkers]
+      responses:
+        "200":
+          description: List of bunkers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bunker"
+
+    post:
+      summary: Create a bunker
+      tags: [Bunkers]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBunker"
+      responses:
+        "201":
+          description: Bunker created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Bunker created
+                  id:
+                    type: integer
+        "400":
+          $ref: "#/components/responses/ValidationError"
+
+  /bunkers/{id}:
+    get:
+      summary: Get bunker by ID
+      tags: [Bunkers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Bunker details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bunker"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    put:
+      summary: Update a bunker
+      tags: [Bunkers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBunker"
+      responses:
+        "200":
+          description: Bunker updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Bunker updated
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    delete:
+      summary: Delete a bunker
+      tags: [Bunkers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Bunker deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Bunker deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /projectors:
+    get:
+      summary: List all projectors
+      tags: [Projectors]
+      responses:
+        "200":
+          description: List of projectors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Projector"
+
+    post:
+      summary: Create a projector
+      tags: [Projectors]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjector"
+      responses:
+        "201":
+          description: Projector created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Projector created
+                  id:
+                    type: integer
+        "400":
+          $ref: "#/components/responses/ValidationError"
+
+  /projectors/{id}:
+    get:
+      summary: Get projector by ID
+      tags: [Projectors]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Projector details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Projector"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    put:
+      summary: Update a projector
+      tags: [Projectors]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProjector"
+      responses:
+        "200":
+          description: Projector updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Projector updated
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    delete:
+      summary: Delete a projector
+      tags: [Projectors]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Projector deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Projector deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+components:
+  responses:
+    NotFound:
+      description: Entity not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/NotFound"
+
+    ValidationError:
+      description: Validation failed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: Validation error
+              errors:
+                type: array
+                items:
+                  type: string
+
+  schemas:
+    NotFound:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    Bunker:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+        location:
+          type: string
+          nullable: true
+        capacity:
+          type: integer
+          default: 0
+        status:
+          type: string
+          enum: [active, inactive, maintenance]
+          default: active
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+
+    CreateBunker:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          example: Bunker Alpha
+        location:
+          type: string
+          nullable: true
+        capacity:
+          type: integer
+          default: 0
+        status:
+          type: string
+          enum: [active, inactive, maintenance]
+          default: active
+
+    UpdateBunker:
+      type: object
+      properties:
+        name:
+          type: string
+        location:
+          type: string
+          nullable: true
+        capacity:
+          type: integer
+        status:
+          type: string
+          enum: [active, inactive, maintenance]
+
+    Projector:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+        model:
+          type: string
+          nullable: true
+        serial_number:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [online, offline, maintenance, error]
+          default: offline
+        bunker_id:
+          type: integer
+          nullable: true
+        ip_address:
+          type: string
+          nullable: true
+        lamp_hours:
+          type: integer
+          default: 0
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+
+    CreateProjector:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          example: Projector 01
+        model:
+          type: string
+          nullable: true
+        serial_number:
+          type: string
+          nullable: true
+        bunker_id:
+          type: integer
+          nullable: true
+        ip_address:
+          type: string
+          nullable: true
+        lamp_hours:
+          type: integer
+          default: 0
+
+    UpdateProjector:
+      type: object
+      properties:
+        name:
+          type: string
+        model:
+          type: string
+          nullable: true
+        serial_number:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [online, offline, maintenance, error]
+        bunker_id:
+          type: integer
+          nullable: true
+        ip_address:
+          type: string
+          nullable: true
+        lamp_hours:
+          type: integer
